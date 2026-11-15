@@ -22,3 +22,17 @@ Asked: how to create the Vue project and what options to choose
 Kept: TypeScript, Router, Pinia, Vitest, Linter, Prettier; no JSX and no end-to-end tests
 Rejected: nothing yet
 Checked by: ran `npm install` and `npm run dev`, and the Vue welcome page opened
+
+## 2026-11-15 · Login and Register views
+Tool: Claude
+Asked: write static Vue login and register pages from my Evalua wireframes, plus a Vitest test
+Kept: the form fields, role cards, 6-character password check, and the test
+Rejected: Honor Code checkbox, SSO button and Remember me, because they are not in my SPEC
+Checked by: opened /login and /register, tested a short password, the role switch and the links; ran npm run test:unit and it passed
+
+## 2026-11-15 · Lectures view
+Tool: Claude
+Asked: write a static lectures page and a shared navigation bar from my Evalua wireframe
+Kept: lecture cards, search, Rated badge, nav bar with role badge and Logout
+Rejected: progress box, filter buttons, due dates and notification bell, because they are not in my SPEC
+Checked by: opened /lectures, searched "math", and ran npm run test:unit
