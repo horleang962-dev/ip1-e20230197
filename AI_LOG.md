@@ -50,3 +50,10 @@ Asked: write a static teacher page with a lectures table and add/edit/delete fro
 Kept: table with average rating and feedback count, add/edit form, delete confirmation
 Rejected: stats cards, Semester/Term field and pagination, because they are not in my SPEC
 Checked by: opened /teacher/lectures, tested empty title, add, edit and delete; ran npm run test:unit
+
+## 2026-11-16 · Results view
+Tool: Claude
+Asked: write a static results page from my Evalua wireframe
+Kept: average rating, total feedbacks, star distribution bars, anonymous comment list
+Rejected: Export CSV/PDF, "would recommend" card, comment tags and highlights, because they are not in my SPEC
+Checked by: opened /teacher/lectures/1/results, confirmed no student name is shown; ran npm run test:unit
