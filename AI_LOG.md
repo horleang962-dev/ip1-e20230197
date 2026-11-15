@@ -36,3 +36,10 @@ Asked: write a static lectures page and a shared navigation bar from my Evalua w
 Kept: lecture cards, search, Rated badge, nav bar with role badge and Logout
 Rejected: progress box, filter buttons, due dates and notification bell, because they are not in my SPEC
 Checked by: opened /lectures, searched "math", and ran npm run test:unit
+
+## 2026-11-16 · Rate view
+Tool: Claude
+Asked: write a static rating page from my Evalua wireframe and share the fake lecture data
+Kept: 5-star selector, comment box with counter, anonymous notice, rating required
+Rejected: "Very Good" label, lecture number and evaluation window text, because they are not in my SPEC
+Checked by: opened /lectures/1/rate, tested no rating, 4 stars and Submit; ran npm run test:unit
