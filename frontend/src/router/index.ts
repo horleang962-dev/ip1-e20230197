@@ -3,6 +3,7 @@ import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import LecturesView from '../views/LecturesView.vue'
 import RateView from '../views/RateView.vue'
+import MyLecturesView from '../views/MyLecturesView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,6 +13,7 @@ const router = createRouter({
     { path: '/register', component: RegisterView },
     { path: '/lectures', component: LecturesView },
     { path: '/lectures/:id/rate', component: RateView },
+    { path: '/teacher/lectures', component: MyLecturesView },
   ],
 })
 
