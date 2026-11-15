@@ -43,3 +43,10 @@ Asked: write a static rating page from my Evalua wireframe and share the fake le
 Kept: 5-star selector, comment box with counter, anonymous notice, rating required
 Rejected: "Very Good" label, lecture number and evaluation window text, because they are not in my SPEC
 Checked by: opened /lectures/1/rate, tested no rating, 4 stars and Submit; ran npm run test:unit
+
+## 2026-11-16 · My Lectures view
+Tool: Claude
+Asked: write a static teacher page with a lectures table and add/edit/delete from my Evalua wireframe
+Kept: table with average rating and feedback count, add/edit form, delete confirmation
+Rejected: stats cards, Semester/Term field and pagination, because they are not in my SPEC
+Checked by: opened /teacher/lectures, tested empty title, add, edit and delete; ran npm run test:unit
