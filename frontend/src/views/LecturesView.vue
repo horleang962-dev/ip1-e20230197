@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppNav from '../components/AppNav.vue'
-import { lectures } from '../data/lectures'
+import { useLecturesStore } from '../stores/lectures'
+import { useFeedbackStore } from '../stores/feedback'
+import { CURRENT_STUDENT } from '../mock/users'
 
+const lecturesStore = useLecturesStore()
+const feedbackStore = useFeedbackStore()
 const query = ref('')
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return lectures.filter(
+  return lecturesStore.lectures.filter(
     (l) => l.title.toLowerCase().includes(q) || l.teacher.toLowerCase().includes(q),
   )
 })
 </script>
 
 <template>
-  <AppNav role="student" name="Alex Rivera" />
+  <AppNav role="student" :name="CURRENT_STUDENT.name" />
   <main class="page">
     <h1>Available Lectures</h1>
     <p class="sub">Explore your lectures and give anonymous feedback to improve instruction.</p>
@@ -32,7 +36,7 @@ const filtered = computed(() => {
         <h2>{{ l.title }}</h2>
         <p class="teacher">{{ l.teacher }}</p>
         <div class="bottom">
-          <span v-if="l.rated" class="rated">✓ Rated</span>
+          <span v-if="feedbackStore.hasRated(l.id, CURRENT_STUDENT.id)" class="rated">✓ Rated</span>
           <RouterLink v-else :to="`/lectures/${l.id}/rate`" class="btn">Rate →</RouterLink>
         </div>
       </article>

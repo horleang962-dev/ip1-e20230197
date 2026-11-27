@@ -2,11 +2,15 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppNav from '../components/AppNav.vue'
-import { lectures } from '../data/lectures'
+import { useLecturesStore } from '../stores/lectures'
+import { useFeedbackStore } from '../stores/feedback'
+import { CURRENT_STUDENT } from '../mock/users'
 
 const route = useRoute()
 const router = useRouter()
-const lecture = computed(() => lectures.find((l) => l.id === Number(route.params.id)))
+const lecturesStore = useLecturesStore()
+const feedbackStore = useFeedbackStore()
+const lecture = computed(() => lecturesStore.byId(Number(route.params.id)))
 
 const MAX = 600
 const rating = ref(0)
@@ -19,8 +23,12 @@ function onSubmit() {
     error.value = 'Please choose a rating'
     return
   }
-  // static for Check 1: no backend yet
-  console.log('feedback', lecture.value?.id, rating.value, comment.value)
+  if (!lecture.value) return
+  const saved = feedbackStore.add(lecture.value.id, CURRENT_STUDENT.id, rating.value, comment.value.trim())
+  if (!saved) {
+    error.value = 'You already rated this lecture'
+    return
+  }
   router.push('/lectures')
 }
 </script>
