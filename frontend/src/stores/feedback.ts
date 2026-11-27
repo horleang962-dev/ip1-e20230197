@@ -4,7 +4,7 @@ import type { Feedback } from '../types'
 import { mockFeedback } from '../mock/feedback'
 
 export const useFeedbackStore = defineStore('feedback', () => {
-  const items = ref<Feedback[]>([...mockFeedback])
+  const items = ref<Feedback[]>(mockFeedback.map((f) => ({ ...f })))
 
   function forLecture(lectureId: number) {
     return items.value.filter((f) => f.lectureId === lectureId)
@@ -32,5 +32,8 @@ export const useFeedbackStore = defineStore('feedback', () => {
     return { total, average, distribution }
   }
 
-  return { items, forLecture, hasRated, add, stats }
+  function removeForLecture(lectureId: number) {
+    items.value = items.value.filter((f) => f.lectureId !== lectureId)
+  }
+  return { items, forLecture, hasRated, add, stats, removeForLecture }
 })

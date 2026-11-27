@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AppNav from '../components/AppNav.vue'
-import { teacherLectures, type TeacherLecture } from '../data/teacherLectures'
+import { useLecturesStore } from '../stores/lectures'
+import { useFeedbackStore } from '../stores/feedback'
+import { CURRENT_TEACHER } from '../mock/users'
+import type { Lecture } from '../types'
 
-const items = ref<TeacherLecture[]>([...teacherLectures])
+const lecturesStore = useLecturesStore()
+const feedbackStore = useFeedbackStore()
+
+const myLectures = computed(() =>
+  lecturesStore.lectures
+    .filter((l) => l.teacherId === CURRENT_TEACHER.id)
+    .map((l) => ({ ...l, ...feedbackStore.stats(l.id) })),
+)
 
 const showForm = ref(false)
 const editingId = ref<number | null>(null)
 const title = ref('')
 const formError = ref('')
-const deleteTarget = ref<TeacherLecture | null>(null)
+const deleteTarget = ref<Lecture | null>(null)
 
 function openAdd() {
   editingId.value = null
@@ -18,7 +28,7 @@ function openAdd() {
   showForm.value = true
 }
 
-function openEdit(l: TeacherLecture) {
+function openEdit(l: Lecture) {
   editingId.value = l.id
   title.value = l.title
   formError.value = ''
@@ -31,27 +41,25 @@ function save() {
     formError.value = 'Title is required'
     return
   }
-  // static for Check 1: only changes this page's list, no backend yet
   if (editingId.value !== null) {
-    const found = items.value.find((l) => l.id === editingId.value)
-    if (found) found.title = t
+    lecturesStore.rename(editingId.value, t)
   } else {
-    const nextId = Math.max(0, ...items.value.map((l) => l.id)) + 1
-    items.value.push({ id: nextId, title: t, average: 0, feedbacks: 0 })
+    lecturesStore.add(t, CURRENT_TEACHER.id, CURRENT_TEACHER.name)
   }
   showForm.value = false
 }
 
 function confirmDelete() {
   if (deleteTarget.value) {
-    items.value = items.value.filter((l) => l.id !== deleteTarget.value!.id)
+    lecturesStore.remove(deleteTarget.value.id)
+    feedbackStore.removeForLecture(deleteTarget.value.id)
   }
   deleteTarget.value = null
 }
 </script>
 
 <template>
-  <AppNav role="teacher" name="Prof. Sarah Jenkins" />
+  <AppNav role="teacher" :name="CURRENT_TEACHER.name" />
   <main class="page">
     <div class="head">
       <div>
@@ -71,13 +79,13 @@ function confirmDelete() {
       </tr>
       </thead>
       <tbody>
-      <tr v-for="l in items" :key="l.id">
+      <tr v-for="l in myLectures" :key="l.id">
         <td class="title">{{ l.title }}</td>
         <td>
-          <span v-if="l.feedbacks === 0" class="muted">No ratings yet</span>
+          <span v-if="l.total === 0" class="muted">No ratings yet</span>
           <span v-else><span class="star">★</span> {{ l.average.toFixed(1) }}</span>
         </td>
-        <td>{{ l.feedbacks }}</td>
+        <td>{{ l.total }}</td>
         <td class="right actions">
           <RouterLink :to="`/teacher/lectures/${l.id}/results`">View</RouterLink>
           <button type="button" @click="openEdit(l)">Edit</button>

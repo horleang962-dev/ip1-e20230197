@@ -4,7 +4,7 @@ import type { Lecture } from '../types'
 import { mockLectures } from '../mock/lectures'
 
 export const useLecturesStore = defineStore('lectures', () => {
-  const lectures = ref<Lecture[]>([...mockLectures])
+  const lectures = ref<Lecture[]>(mockLectures.map((l) => ({ ...l })))
 
   function byId(id: number) {
     return lectures.value.find((l) => l.id === id)

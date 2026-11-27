@@ -2,30 +2,36 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppNav from '../components/AppNav.vue'
-import { teacherLectures } from '../data/teacherLectures'
-import { comments, distribution } from '../data/results'
+import { useLecturesStore } from '../stores/lectures'
+import { useFeedbackStore } from '../stores/feedback'
+import { CURRENT_TEACHER } from '../mock/users'
 
 const route = useRoute()
-const lecture = computed(() => teacherLectures.find((l) => l.id === Number(route.params.id)))
+const lecturesStore = useLecturesStore()
+const feedbackStore = useFeedbackStore()
+
+const lectureId = computed(() => Number(route.params.id))
+const lecture = computed(() => lecturesStore.lectures.find((l) => l.id === lectureId.value))
 
 const stars = [5, 4, 3, 2, 1]
 
-const total = computed(() => stars.reduce((sum, n) => sum + (distribution[n] ?? 0), 0))
+const stats = computed(() => feedbackStore.stats(lectureId.value))
 
-const average = computed(() => {
-  if (total.value === 0) return '0.0'
-  const points = stars.reduce((sum, n) => sum + n * (distribution[n] ?? 0), 0)
-  return (points / total.value).toFixed(1)
-})
+const comments = computed(() =>
+  feedbackStore
+    .forLecture(lectureId.value)
+    .filter((f) => f.comment.trim() !== '')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+)
 
 function percent(n: number) {
-  if (total.value === 0) return 0
-  return Math.round(((distribution[n] ?? 0) / total.value) * 100)
+  if (stats.value.total === 0) return 0
+  return Math.round(((stats.value.distribution[n] ?? 0) / stats.value.total) * 100)
 }
 </script>
 
 <template>
-  <AppNav role="teacher" name="Prof. Sarah Jenkins" />
+  <AppNav role="teacher" :name="CURRENT_TEACHER.name" />
   <main class="page">
     <RouterLink to="/teacher/lectures" class="back">← Back to My Lectures</RouterLink>
 
@@ -37,11 +43,11 @@ function percent(n: number) {
       <section class="stats">
         <div class="stat">
           <span class="label">Average rating</span>
-          <p><strong class="big">{{ average }}</strong> / 5</p>
+          <p><strong class="big">{{ stats.average.toFixed(1) }}</strong> / 5</p>
         </div>
         <div class="stat">
           <span class="label">Total feedbacks</span>
-          <p><strong class="big">{{ total }}</strong></p>
+          <strong class="big">{{ stats.total }}</strong>
         </div>
       </section>
 
@@ -50,7 +56,7 @@ function percent(n: number) {
         <div v-for="n in stars" :key="n" class="bar-row">
           <span class="name">{{ n }} ★</span>
           <div class="track"><div class="fill" :style="{ width: percent(n) + '%' }"></div></div>
-          <span class="num">{{ percent(n) }}% ({{ distribution[n] ?? 0 }})</span>
+          <span class="num">{{ percent(n) }}% ({{ stats.distribution[n] ?? 0 }})</span>
         </div>
       </section>
 
@@ -58,11 +64,11 @@ function percent(n: number) {
         <h2>Anonymous Comments <span class="count">{{ comments.length }}</span></h2>
         <article v-for="c in comments" :key="c.id" class="comment">
           <div class="meta">
-            <span class="stars">{{ '★'.repeat(c.stars) }}{{ '☆'.repeat(5 - c.stars) }}</span>
+            <span class="stars">{{'★'.repeat(c.rating) }}{{ '☆'.repeat(5 - c.rating) }}</span>
             <span class="anon">Anonymous Student</span>
-            <span class="date">{{ c.date }}</span>
+            <span class="date">{{ c.createdAt }}</span>
           </div>
-          <p>{{ c.text }}</p>
+          <p>{{ c.comment }}</p>
         </article>
       </section>
     </template>
